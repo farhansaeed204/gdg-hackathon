@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UseFirst — Restaurants, Cafés &amp; Kitchen Food-Waste Planner</title>
+  <style>
+    :root {
+      --bg: #f6f8f6;
+      --surface: #ffffff;
+      --border: #dce4dd;
+      --text: #18231b;
+      --muted: #526357;
+      --primary: #1b7a43;
+      --primary-hover: #145e33;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+      --warn-text: #9a3412;
+      --check-bg: #fefce8;
+      --check-border: #fef08a;
+      --check-text: #854d0e;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #166534;
+      --share-bg: #eff6ff;
+      --share-border: #bfdbfe;
+      --share-text: #1e40af;
+      --freeze-bg: #f1f5f9;
+      --freeze-border: #cbd5e1;
+      --freeze-text: #334155;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header { margin-bottom: 20px; }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .step-title {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #eef3ef;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e2ebe4; }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .file-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #fafcfa;
+    }
+
+    .hint {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #eef6f0;
+      color: #165b33;
+      border: 1px solid #cce3d3;
+    }
+
+    .status-msg.error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfdfc;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #edf1ee;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-inline input { width: 16px; height: 16px; margin: 0; }
+
+    .weather-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      margin: 12px 0;
+    }
+
+    .safety-banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .meals-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      margin-bottom: 14px;
+    }
+
+    .meals-number { font-size: 1.4rem; font-weight: 800; }
+
+    .plan-item {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .plan-item.discard { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .plan-item.use_now { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .plan-item.check { background: var(--check-bg); border-color: var(--check-border); color: var(--check-text); }
+    .plan-item.use_soon { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .plan-item.share { background: var(--share-bg); border-color: var(--share-border); color: var(--share-text); }
+    .plan-item.freeze { background: var(--freeze-bg); border-color: var(--freeze-border); color: var(--freeze-text); }
+
+    .plan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .plan-name { font-weight: 700; font-size: 1.02rem; }
+
+    .plan-action {
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid currentColor;
+    }
+
+    .plan-meta { font-size: 0.85rem; margin-top: 4px; opacity: 0.9; }
+
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .place-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f9fbf9;
+    }
+
+    .place-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .place-link {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .place-link:hover { text-decoration: underline; }
+
+    .draft-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">
+        <h1>UseFirst</h1>
+        <button type="button" id="loadExampleBtn" class="btn-secondary">Load café &amp; kitchen example</button>
+      </div>
+      <p class="tagline">For restaurants, cafés, bakeries, and kitchens: decide what to serve first, share or freeze, and discard safely.</p>
+    </header>
+
+    <!-- Step 1: List -->
+    <section class="card" aria-labelledby="step1-heading">
+      <h2 class="step-title" id="step1-heading">
+        <span class="step-badge">1</span>
+        List kitchen or café stock
+      </h2>
+      <label for="foodText">Type items (separated by commas or new lines)</label>
+      <textarea id="foodText" maxlength="2000" placeholder="e.g., café croissants, steamed milk pitcher, chicken karahi tray, cut fruit bowl, raw chicken"></textarea>
+
+      <div class="file-box">
+        <label for="foodPhoto">Optional photo check (JPG, PNG, WebP, up to 4 MB)</label>
+        <input type="file" id="foodPhoto" accept="image/jpeg,image/png,image/webp" />
+        <p class="hint">Photos are checked for type/size only and never saved. For live Gemini AI vision &amp; Search grounding, run app.py.</p>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" id="parseBtn" class="btn-primary">Find items</button>
+        <button type="button" id="clearAllBtn" class="btn-secondary">Clear</button>
+      </div>
+      <div id="parseStatus" class="status-msg hidden" role="status"></div>
+    </section>
+
+    <!-- Step 2: Check -->
+    <section class="card" aria-labelledby="step2-heading">
+      <h2 class="step-title" id="step2-heading">
+        <span class="step-badge">2</span>
+        Check storage, time, and dates
+      </h2>
+      <p class="hint" style="margin-bottom: 12px;">Fix any mistakes below. Plain rules—not AI—will decide your plan.</p>
+
+      <div id="itemsList"></div>
+
+      <div class="row-actions">
+        <button type="button" id="addItemBtn" class="btn-secondary">+ Add item</button>
+      </div>
+
+      <div class="weather-toggle">
+        <label class="checkbox-inline" for="hotWeather">
+          <input type="checkbox" id="hotWeather" />
+          <span><strong>Hot kitchen / hot day</strong> (above ~32°C / 90°F — shorter 1-hour limit for food left out)</span>
+        </label>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" id="planBtn" class="btn-primary">Get my plan</button>
+      </div>
+      <div id="planError" class="status-msg error hidden" role="alert"></div>
+    </section>
+
+    <!-- Step 3: Plan -->
+    <section id="planSection" class="card hidden" aria-labelledby="step3-heading">
+      <h2 class="step-title" id="step3-heading">
+        <span class="step-badge">3</span>
+        Your UseFirst plan
+      </h2>
+
+      <div id="safetyNote" class="safety-banner"></div>
+
+      <div class="meals-banner">
+        <div>
+          <strong>Meals helped (estimate)</strong>
+          <div class="hint" style="color: inherit;">Approximate portions kept from waste based on your list.</div>
+        </div>
+        <div id="mealsEstimate" class="meals-number">0 meals (estimate)</div>
+      </div>
+
+      <div id="planList"></div>
+    </section>
+
+    <!-- Step 4: Restaurant & Café Partner Finder -->
+    <section id="agentSection" class="card hidden" aria-labelledby="step4-heading">
+      <h2 class="step-title" id="step4-heading">
+        <span class="step-badge">4</span>
+        Restaurant &amp; Café Partner Finder
+      </h2>
+      <p class="hint" style="margin-bottom: 12px;">
+        Generates nearby restaurant, café, bakery, and food-rescue searches plus kitchen reuse ideas and a human-approved outreach message.
+      </p>
+
+      <div class="agent-grid">
+        <div>
+          <label for="agentLocation">Neighborhood or city</label>
+          <input type="text" id="agentLocation" maxlength="100" placeholder="e.g., Clifton, Karachi" value="Clifton, Karachi" />
+        </div>
+        <div>
+          <label for="agentMode">Focus</label>
+          <select id="agentMode">
+            <option value="Restaurants & Cafés">Restaurants &amp; Cafés</option>
+            <option value="Bakeries & Coffee Shops">Bakeries &amp; Coffee Shops</option>
+            <option value="Campus Cafeteria & Food Rescue">Campus Cafeteria &amp; Food Rescue</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" id="runAgentBtn" class="btn-primary">Find restaurants &amp; cafés</button>
+      </div>
+      <div id="agentStatus" class="status-msg hidden" role="status"></div>
+
+      <div id="agentResults" class="hidden" style="margin-top: 14px;">
+        <h3 style="margin: 0 0 8px; font-size: 1rem;">Nearby Restaurants, Cafés &amp; Partners</h3>
+        <div id="placesList"></div>
+
+        <h3 style="margin: 14px 0 8px; font-size: 1rem;">Kitchen &amp; Café Reuse Ideas</h3>
+        <ul id="ideasList" style="margin: 0 0 14px; padding-left: 20px;"></ul>
+
+        <div class="draft-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="font-size: 0.92rem;">Outreach Message Draft (Human approval required)</strong>
+            <button type="button" id="copyDraftBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.82rem;">Copy message</button>
+          </div>
+          <p id="outreachDraft" style="margin: 8px 0 4px; font-size: 0.92rem;"></p>
+          <p id="humanApprovalNote" class="hint"></p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      UseFirst Static MVP • Cautious demo values only — check against USDA FoodKeeper before real use.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+      const MAX_ITEMS = 25;
+
+      const CATEGORIES = [
+        ["cooked_food", "Cooked food / kitchen prep"],
+        ["cut_fruit", "Cut fruit / salad prep"],
+        ["dairy_eggs", "Dairy & eggs"],
+        ["raw_meat", "Raw meat / poultry / fish"],
+        ["bread_baked", "Bread / café pastries"],
+        ["packaged_dry", "Packaged / dry stock"],
+        ["other", "Other"]
+      ];
+      const CATEGORY_LABELS = Object.fromEntries(CATEGORIES);
+
+      const STORAGES = [
+        ["fridge", "Fridge / walk-in cooler"],
+        ["room", "Room temp (counter / pass)"],
+        ["freezer", "Freezer"]
+      ];
+      const STORAGE_LABELS = Object.fromEntries(STORAGES);
+
+      const DATES = [
+        ["valid", "Date not passed"],
+        ["no_date", "No date / house-made"],
+        ["best_before_passed", "Best-before passed"],
+        ["use_by_passed", "Use-by date passed"]
+      ];
+      const DATE_LABELS = Object.fromEntries(DATES);
+
+      const DEMO_FRIDGE_LIMIT_HOURS = {
+        cooked_food: 72,
+        cut_fruit: 72,
+        raw_meat: 48,
+        dairy_eggs: 120,
+        bread_baked: 120,
+        packaged_dry: 168,
+        other: 72
+      };
+
+      const KEYWORD_RULES = [
+        ["raw_meat", ["raw chicken", "raw meat", "raw beef", "raw mutton", "raw fish", "mince", "keema", "chicken breast", "steak", "prawns", "shrimp", "fish fillet"]],
+        ["cooked_food", ["cooked", "leftover", "biryani", "curry", "karahi", "dal", "daal", "nihari", "haleem", "pulao", "rice", "pasta", "noodles", "soup", "stew", "sabzi", "roast", "lasagna", "pizza", "khichdi", "korma", "tray", "sandwich"]],
+        ["cut_fruit", ["cut fruit", "melon", "watermelon", "mango", "papaya", "apple", "banana", "pineapple", "salad", "berries", "grapes", "fruit", "cut veg", "garnish"]],
+        ["dairy_eggs", ["milk", "yogurt", "yoghurt", "dahi", "raita", "cheese", "paneer", "butter", "cream", "egg", "eggs", "lassi", "custard", "oat milk", "latte"]],
+        ["bread_baked", ["bread", "roti", "naan", "paratha", "chapati", "bun", "buns", "cake", "muffin", "pastry", "pastries", "croissant", "bagel", "toast", "rusk", "scone"]],
+        ["packaged_dry", ["canned", "tin", "biscuit", "biscuits", "crackers", "chips", "cereal", "jam", "sauce", "ketchup", "oats", "dry", "snack", "syrup"]]
+      ];
+
+      const SAFETY_NOTE =
+        "Guidance only: UseFirst never claims food is safe. It uses storage place, time, and package dates—not photos—to help kitchens, cafés, and households decide what to use first. Follow USDA FoodKeeper / local health codes, and when in doubt, do not eat or donate.";
+
+      let items = [];
+      let lastPlan = [];
+
+      const foodTextEl = document.getElementById("foodText");
+      const foodPhotoEl = document.getElementById("foodPhoto");
+      const parseBtn = document.getElementById("parseBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const loadExampleBtn = document.getElementById("loadExampleBtn");
+      const parseStatusEl = document.getElementById("parseStatus");
+      const itemsListEl = document.getElementById("itemsList");
+      const addItemBtn = document.getElementById("addItemBtn");
+      const hotWeatherEl = document.getElementById("hotWeather");
+      const planBtn = document.getElementById("planBtn");
+      const planErrorEl = document.getElementById("planError");
+      const planSectionEl = document.getElementById("planSection");
+      const safetyNoteEl = document.getElementById("safetyNote");
+      const mealsEstimateEl = document.getElementById("mealsEstimate");
+      const planListEl = document.getElementById("planList");
+
+      const agentSectionEl = document.getElementById("agentSection");
+      const agentLocationEl = document.getElementById("agentLocation");
+      const agentModeEl = document.getElementById("agentMode");
+      const runAgentBtn = document.getElementById("runAgentBtn");
+      const agentStatusEl = document.getElementById("agentStatus");
+      const agentResultsEl = document.getElementById("agentResults");
+      const placesListEl = document.getElementById("placesList");
+      const ideasListEl = document.getElementById("ideasList");
+      const outreachDraftEl = document.getElementById("outreachDraft");
+      const humanApprovalNoteEl = document.getElementById("humanApprovalNote");
+      const copyDraftBtn = document.getElementById("copyDraftBtn");
+
+      function showStatus(el, msg, isError) {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        el.classList.toggle("error", Boolean(isError));
+      }
+
+      function hideEl(el) { el.classList.add("hidden"); }
+
+      function classifyKeyword(name) {
+        const lowered = name.toLowerCase();
+        for (const [cat, kws] of KEYWORD_RULES) {
+          for (const kw of kws) {
+            if (lowered.includes(kw)) return cat;
+          }
+        }
+        return "other";
+      }
+
+      function keywordParse(text) {
+        const parts = text.slice(0, 2000).split(/[,;\n]+|\band\b/i);
+        const result = [];
+        const seen = new Set();
+        for (const raw of parts) {
+          const name = raw.replace(/\s+/g, " ").trim().slice(0, 60);
+          if (!name) continue;
+          const key = name.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          result.push({
+            name,
+            category: classifyKeyword(name),
+            storage: "fridge",
+            hours_elapsed: 24,
+            date_status: "no_date",
+            looks_off: false,
+            meals: 2
+          });
+          if (result.length >= MAX_ITEMS) break;
+        }
+        return result;
+      }
+
+      function evaluateItem(item, hotWeather) {
+        const name = (item.name || "").trim().slice(0, 60) || "Unnamed item";
+        const category = CATEGORY_LABELS[item.category] ? item.category : "other";
+        const storage = STORAGE_LABELS[item.storage] ? item.storage : "fridge";
+        const dateStatus = DATE_LABELS[item.date_status] ? item.date_status : "no_date";
+        const hours = Math.max(0, Math.min(2400, Number(item.hours_elapsed) || 0));
+        const looksOff = Boolean(item.looks_off);
+        const meals = Math.max(1, Math.min(50, parseInt(item.meals, 10) || 1));
+
+        const roomLimit = hotWeather ? 1 : 2;
+        const fridgeLimit = DEMO_FRIDGE_LIMIT_HOURS[category] || 72;
+        const perishableRoom = ["cooked_food", "cut_fruit", "dairy_eggs", "raw_meat"].includes(category);
+
+        const makeRes = (action, urgency, priority, reason, counts) => ({
+          name,
+          category_label: CATEGORY_LABELS[category],
+          storage_label: STORAGE_LABELS[storage],
+          hours_elapsed: hours,
+          date_label: DATE_LABELS[dateStatus],
+          meals,
+          action,
+          urgency,
+          priority,
+          reason,
+          counts_toward_meals: counts
+        });
+
+        if (looksOff) {
+          return makeRes("Do not eat or donate", "discard", 1, "Looks or smells off. When in doubt, throw it out.", false);
+        }
+        if (dateStatus === "use_by_passed") {
+          return makeRes("Do not eat or donate", "discard", 1, "Use-by date has passed.", false);
+        }
+        if (storage === "room" && perishableRoom && hours > roomLimit) {
+          const lbl = hotWeather ? "1 hour (hot weather)" : "2 hours";
+          return makeRes("Do not eat or donate", "discard", 1, `Left at room temperature over ${lbl}.`, false);
+        }
+        if (storage === "fridge" && hours > fridgeLimit) {
+          const days = Math.floor(fridgeLimit / 24);
+          return makeRes("Do not eat or donate", "discard", 1, `In the fridge more than ${days} days (cautious demo limit).`, false);
+        }
+        if (storage === "freezer") {
+          return makeRes("Keep frozen", "freeze", 6, "Stored in the freezer. Label with the date for later service.", true);
+        }
+        if (dateStatus === "best_before_passed" || (dateStatus === "no_date" && ["packaged_dry", "dairy_eggs", "raw_meat"].includes(category))) {
+          return makeRes("Check the label, look and smell first. If unsure, do not use.", "check", 3, "Best-before date passed or package has no date.", false);
+        }
+        if (category === "bread_baked") {
+          return makeRes("Share or freeze", "share", 5, "Baked goods can be bundled for end-of-day café pickup, shared, or frozen.", true);
+        }
+        if (storage === "room" && perishableRoom) {
+          return makeRes("Use now", "use_now", 2, "Still within room-temperature window. Serve now or chill immediately.", true);
+        }
+        if (storage === "fridge" && hours >= fridgeLimit * 0.65) {
+          return makeRes("Use now", "use_now", 2, "Close to the fridge demo limit. Prioritize for today's menu or staff meal.", true);
+        }
+        return makeRes("Use soon", "use_soon", 4, "Within cautious demo limit. Schedule into prep for the next day or two.", true);
+      }
+
+      function makeSelect(options, selectedValue, onChange) {
+        const sel = document.createElement("select");
+        options.forEach(([val, label]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = label;
+          if (val === selectedValue) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", (e) => onChange(e.target.value));
+        return sel;
+      }
+
+      function renderItems() {
+        itemsListEl.textContent = "";
+        if (items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "hint";
+          empty.textContent = "No items yet. Use Step 1 above, click 'Load café & kitchen example', or click '+ Add item'.";
+          itemsListEl.appendChild(empty);
+          return;
+        }
+
+        items.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const grid = document.createElement("div");
+          grid.className = "item-grid";
+
+          const nameWrap = document.createElement("div");
+          const nameLbl = document.createElement("label");
+          nameLbl.textContent = "Food item";
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.maxLength = 60;
+          nameInput.value = item.name;
+          nameInput.addEventListener("input", (e) => { items[idx].name = e.target.value; });
+          nameWrap.append(nameLbl, nameInput);
+
+          const catWrap = document.createElement("div");
+          const catLbl = document.createElement("label");
+          catLbl.textContent = "Type";
+          const catSel = makeSelect(CATEGORIES, item.category, (v) => { items[idx].category = v; });
+          catWrap.append(catLbl, catSel);
+
+          const stoWrap = document.createElement("div");
+          const stoLbl = document.createElement("label");
+          stoLbl.textContent = "Kept in";
+          const stoSel = makeSelect(STORAGES, item.storage, (v) => { items[idx].storage = v; });
+          stoWrap.append(stoLbl, stoSel);
+
+          const hrsWrap = document.createElement("div");
+          const hrsLbl = document.createElement("label");
+          hrsLbl.textContent = "Hours since prepped/opened";
+          const hrsInput = document.createElement("input");
+          hrsInput.type = "number";
+          hrsInput.min = "0";
+          hrsInput.max = "2400";
+          hrsInput.step = "0.5";
+          hrsInput.value = String(item.hours_elapsed);
+          hrsInput.addEventListener("input", (e) => {
+            const parsed = parseFloat(e.target.value);
+            items[idx].hours_elapsed = Number.isFinite(parsed) ? parsed : 0;
+          });
+          hrsWrap.append(hrsLbl, hrsInput);
+
+          const dateWrap = document.createElement("div");
+          const dateLbl = document.createElement("label");
+          dateLbl.textContent = "Package date";
+          const dateSel = makeSelect(DATES, item.date_status, (v) => { items[idx].date_status = v; });
+          dateWrap.append(dateLbl, dateSel);
+
+          const mealsWrap = document.createElement("div");
+          const mealsLbl = document.createElement("label");
+          mealsLbl.textContent = "Est. portions";
+          const mealsInput = document.createElement("input");
+          mealsInput.type = "number";
+          mealsInput.min = "1";
+          mealsInput.max = "50";
+          mealsInput.step = "1";
+          mealsInput.value = String(item.meals);
+          mealsInput.addEventListener("input", (e) => {
+            const parsed = parseInt(e.target.value, 10);
+            items[idx].meals = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+          });
+          mealsWrap.append(mealsLbl, mealsInput);
+
+          grid.append(nameWrap, catWrap, stoWrap, hrsWrap, dateWrap, mealsWrap);
+
+          const footer = document.createElement("div");
+          footer.className = "item-footer";
+
+          const offLabel = document.createElement("label");
+          offLabel.className = "checkbox-inline";
+          const offChk = document.createElement("input");
+          offChk.type = "checkbox";
+          offChk.checked = Boolean(item.looks_off);
+          offChk.addEventListener("change", (e) => { items[idx].looks_off = e.target.checked; });
+          const offSpan = document.createElement("span");
+          offSpan.textContent = "Looks or smells off";
+          offLabel.append(offChk, offSpan);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn-danger-ghost";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", () => {
+            items.splice(idx, 1);
+            renderItems();
+          });
+
+          footer.append(offLabel, removeBtn);
+          card.append(grid, footer);
+          itemsListEl.appendChild(card);
+        });
+      }
+
+      parseBtn.addEventListener("click", () => {
+        hideEl(parseStatusEl);
+        hideEl(planErrorEl);
+
+        const text = foodTextEl.value.trim();
+        const file = foodPhotoEl.files[0];
+
+        if (!text && !file) {
+          showStatus(parseStatusEl, "Please type some food items or choose a photo.", true);
+          return;
+        }
+
+        if (file) {
+          const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+          if (!allowedTypes.includes(file.type)) {
+            showStatus(parseStatusEl, "Unsupported photo format. Use JPG, PNG, or WebP.", true);
+            return;
+          }
+          if (file.size > MAX_PHOTO_BYTES) {
+            showStatus(parseStatusEl, "Photo is larger than 4 MB.", true);
+            return;
+          }
+        }
+
+        if (text) {
+          items = keywordParse(text);
+          renderItems();
+          showStatus(parseStatusEl, "Items listed using keyword matching. Review and edit below.", false);
+        } else {
+          showStatus(parseStatusEl, "Photo validated (<= 4 MB). In static HTML mode, type your items or click '+ Add item' below.", false);
+        }
+      });
+
+      addItemBtn.addEventListener("click", () => {
+        items.push({ name: "", category: "cooked_food", storage: "fridge", hours_elapsed: 12, date_status: "no_date", looks_off: false, meals: 2 });
+        renderItems();
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        foodTextEl.value = "";
+        foodPhotoEl.value = "";
+        items = [];
+        lastPlan = [];
+        renderItems();
+        hideEl(parseStatusEl);
+        hideEl(planErrorEl);
+        hideEl(planSectionEl);
+        hideEl(agentSectionEl);
+        hideEl(agentResultsEl);
+      });
+
+      loadExampleBtn.addEventListener("click", () => {
+        foodTextEl.value = "Café croissants & pastries, steamed milk pitcher, chicken karahi prep tray, cut watermelon bowl, sourdough loaves, raw chicken breast";
+        foodPhotoEl.value = "";
+        items = [
+          { name: "Café croissants & pastries", category: "bread_baked", storage: "room", hours_elapsed: 8, date_status: "no_date", looks_off: false, meals: 6 },
+          { name: "Steamed milk pitcher", category: "dairy_eggs", storage: "room", hours_elapsed: 2.5, date_status: "valid", looks_off: false, meals: 2 },
+          { name: "Chicken karahi prep tray", category: "cooked_food", storage: "fridge", hours_elapsed: 54, date_status: "no_date", looks_off: false, meals: 5 },
+          { name: "Cut watermelon bowl", category: "cut_fruit", storage: "fridge", hours_elapsed: 20, date_status: "no_date", looks_off: false, meals: 3 },
+          { name: "Canned espresso syrups", category: "packaged_dry", storage: "room", hours_elapsed: 0, date_status: "best_before_passed", looks_off: false, meals: 4 },
+          { name: "Marinated chicken breast", category: "raw_meat", storage: "freezer", hours_elapsed: 48, date_status: "valid", looks_off: false, meals: 6 }
+        ];
+        renderItems();
+        showStatus(parseStatusEl, "Loaded café & kitchen example stock. Adjust anything or click 'Get my plan'.", false);
+        hideEl(planErrorEl);
+      });
+
+      planBtn.addEventListener("click", () => {
+        hideEl(planErrorEl);
+        if (items.length === 0) {
+          showStatus(planErrorEl, "Add at least one item in Step 2 before building a plan.", true);
+          return;
+        }
+
+        const hotWeather = hotWeatherEl.checked;
+        lastPlan = items.slice(0, MAX_ITEMS).map((it) => evaluateItem(it, hotWeather));
+        lastPlan.sort((a, b) => (a.priority - b.priority) || (b.hours_elapsed - a.hours_elapsed) || a.name.localeCompare(b.name));
+
+        const mealCount = lastPlan.reduce((sum, entry) => sum + (entry.counts_toward_meals ? entry.meals : 0), 0);
+
+        safetyNoteEl.textContent = SAFETY_NOTE;
+        mealsEstimateEl.textContent = `${mealCount} ${mealCount === 1 ? "meal" : "meals"} (estimate)`;
+
+        planListEl.textContent = "";
+        lastPlan.forEach((entry) => {
+          const box = document.createElement("div");
+          box.className = `plan-item ${entry.urgency}`;
+
+          const head = document.createElement("div");
+          head.className = "plan-head";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "plan-name";
+          nameEl.textContent = entry.name;
+
+          const actionEl = document.createElement("span");
+          actionEl.className = "plan-action";
+          actionEl.textContent = entry.action;
+
+          head.append(nameEl, actionEl);
+
+          const reasonEl = document.createElement("div");
+          reasonEl.className = "plan-meta";
+          reasonEl.textContent = entry.reason;
+
+          const detailsEl = document.createElement("div");
+          detailsEl.className = "plan-meta";
+          detailsEl.textContent = `${entry.category_label} • ${entry.storage_label} • ${entry.hours_elapsed}h • ${entry.date_label}`;
+
+          box.append(head, reasonEl, detailsEl);
+          planListEl.appendChild(box);
+        });
+
+        planSectionEl.classList.remove("hidden");
+        agentSectionEl.classList.remove("hidden");
+        planSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      runAgentBtn.addEventListener("click", () => {
+        hideEl(agentStatusEl);
+        hideEl(agentResultsEl);
+        const location = agentLocationEl.value.trim();
+        if (!location) {
+          showStatus(agentStatusEl, "Enter a neighborhood or city first.", true);
+          return;
+        }
+
+        const usable = lastPlan.filter((i) => ["use_now", "use_soon", "share", "freeze"].includes(i.urgency));
+        if (usable.length === 0) {
+          showStatus(agentStatusEl, "No usable items available to share or repurpose (discarded or unchecked items are excluded).", true);
+          return;
+        }
+
+        const qLoc = encodeURIComponent(location);
+        const places = [
+          {
+            name: `Cafés & Bakeries near ${location}`,
+            kind: "Café / Bakery Search",
+            why: "Find nearby cafés and bakeries for surplus pastry bundles, coffee-hour specials, or partner pickups.",
+            maps_url: `https://www.google.com/maps/search/cafes+and+bakeries+near+${qLoc}`
+          },
+          {
+            name: `Restaurants & Kitchens near ${location}`,
+            kind: "Restaurant Search",
+            why: "Explore nearby restaurants and campus cafeterias to coordinate surplus meal sharing.",
+            maps_url: `https://www.google.com/maps/search/restaurants+near+${qLoc}`
+          },
+          {
+            name: `Community Food Banks & Shelters near ${location}`,
+            kind: "Donation Partner Search",
+            why: "Locate local charities or community fridges that accept sealed or properly chilled surplus food.",
+            maps_url: `https://www.google.com/maps/search/food+charity+or+shelter+near+${qLoc}`
+          }
+        ];
+
+        placesListEl.textContent = "";
+        places.forEach((place) => {
+          const card = document.createElement("div");
+          card.className = "place-card";
+
+          const head = document.createElement("div");
+          head.className = "place-head";
+
+          const title = document.createElement("strong");
+          title.textContent = `${place.name} (${place.kind})`;
+
+          const link = document.createElement("a");
+          link.className = "place-link";
+          link.href = place.maps_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open in Google Maps";
+
+          head.append(title, link);
+
+          const why = document.createElement("div");
+          why.className = "hint";
+          why.textContent = place.why;
+
+          card.append(head, why);
+          placesListEl.appendChild(card);
+        });
+
+        ideasListEl.textContent = "";
+        usable.slice(0, 5).forEach((item) => {
+          const li = document.createElement("li");
+          if (item.urgency === "share") {
+            li.textContent = `${item.name}: Offer as an end-of-day café bundle or freeze for tomorrow.`;
+          } else if (item.urgency === "use_now") {
+            li.textContent = `${item.name}: Feature in today's chef special or staff meal first.`;
+          } else {
+            li.textContent = `${item.name}: Rotate to the front of prep / display.`;
+          }
+          ideasListEl.appendChild(li);
+        });
+
+        const itemNames = usable.slice(0, 6).map((i) => i.name).join(", ");
+        outreachDraftEl.textContent =
+          `Hi team, we have ${itemNames} in ${location} from today's kitchen prep (within date and storage limits). Would you like to coordinate a pickup before closing? [Human review required before sending]`;
+        humanApprovalNoteEl.textContent =
+          "Outreach messages are never sent automatically. A person must review and approve before sharing.";
+
+        showStatus(agentStatusEl, `Partner searches and ${agentModeEl.value} ideas ready for ${location}.`, false);
+        agentResultsEl.classList.remove("hidden");
+      });
+
+      copyDraftBtn.addEventListener("click", async () => {
+        const text = outreachDraftEl.textContent || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyDraftBtn.textContent = "Copied!";
+          setTimeout(() => { copyDraftBtn.textContent = "Copy message"; }, 1500);
+        } catch (err) {
+          copyDraftBtn.textContent = "Copy manually";
+        }
+      });
+
+      renderItems();
+    })();
+  </script>
+</body>
+</html>
